@@ -4,6 +4,7 @@
 
 - 라이브: https://qkr29151202-png.github.io/talktalk/
 - 3탭: **대화**(업무·미팅 / 일상·스몰토크 / 자유 주제) · **내 카드** · **반복 표현**
+- **통화 모드**: 대화 탭 상단 `통화` 버튼 → AI TTS 질문 → 자동으로 마이크 듣기(en-US) → 약 2초 침묵 시 자동 전송 → Gemini 응답·교정 카드·습관 통계 백그라운드 저장 → TTS 재생 → 다시 듣기 무한 루프. `음소거` / `일시정지` / `통화 종료`, AI가 말하는 동안 마이크 중지(하울링 방지), 화면 꺼짐 방지(Screen Wake Lock, 지원 기기만).
 - AI: Google Gemini API (`gemini-3.5-flash-lite` 기본, `gemini-3.1-flash-lite` 선택), JSON 구조화 응답
   - `reply`, `replyKo`, `correction`, `tipKo`, `habits[]`, `saveRecommended`
 - 음성: Web Speech API(음성 인식 en-US) + iOS 내장 영어 TTS(`speechSynthesis`)

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="TALKTALK">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C0C0E" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261231-1610">
+<meta name="app-version" content="20261231-1720">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=1">
@@ -207,6 +207,39 @@
   .data-row{display:flex;gap:8px;margin-top:10px;}
   .data-row button{flex:1;}
 
+  /* ---------- call mode ---------- */
+  .call-pill{display:inline-flex;align-items:center;gap:5px;background:var(--accent-bg);border-color:transparent;color:var(--accent-fg);font-weight:700;}
+  .call-pill svg{width:13px;height:13px;}
+  .call-overlay{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));}
+  .call-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .call-title{font-size:13px;font-weight:700;color:var(--quiet);letter-spacing:-.01em;}
+  .call-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--surface);color:var(--text);white-space:nowrap;}
+  .call-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint);}
+  .call-status[data-phase="listening"]{color:var(--accent);background:var(--accent-soft);}
+  .call-status[data-phase="listening"]::before{background:var(--accent);animation:blink 1.1s infinite;}
+  .call-status[data-phase="speaking"]::before{background:var(--good);animation:blink .9s infinite;}
+  .call-status[data-phase="thinking"]::before{background:#E0A100;animation:blink .7s infinite;}
+  .call-status[data-phase="paused"],.call-status[data-phase="muted"]{color:var(--quiet);}
+  .call-mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow-y:auto;padding:12px 0;}
+  .call-orb{flex:0 0 auto;width:104px;height:104px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;transition:background .25s ease,box-shadow .25s ease;}
+  .call-orb svg{width:40px;height:40px;color:var(--quiet);}
+  .call-orb[data-phase="listening"]{background:var(--accent-soft);box-shadow:0 0 0 10px rgba(47,107,255,.10);animation:orbPulse 1.8s ease-in-out infinite;}
+  .call-orb[data-phase="listening"] svg{color:var(--accent);}
+  .call-orb[data-phase="speaking"]{background:var(--surface);box-shadow:0 0 0 12px rgba(23,138,76,.12);animation:orbPulse .9s ease-in-out infinite;}
+  .call-orb[data-phase="speaking"] svg{color:var(--good);}
+  .call-orb[data-phase="thinking"]{box-shadow:0 0 0 8px rgba(224,161,0,.14);}
+  @keyframes orbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .call-transcript{font-size:20px;font-weight:800;line-height:1.45;text-align:center;letter-spacing:-.01em;min-height:58px;max-width:330px;}
+  .call-ai-text{font-size:13px;color:var(--quiet);text-align:center;line-height:1.5;max-width:320px;}
+  .call-corr{width:100%;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;}
+  .call-corr .cc-improved{font-size:13.5px;}
+  .call-hint{font-size:12px;color:var(--faint);text-align:center;min-height:18px;line-height:1.45;max-width:320px;}
+  .call-controls{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:20px;width:100%;padding-top:6px;}
+  .call-ctrl{min-width:78px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:700;padding:0 12px;}
+  .call-ctrl.on{background:var(--accent-soft);border-color:transparent;color:var(--accent);}
+  .call-end{width:88px;height:88px;border-radius:50%;border:0;background:#E5484D;color:#fff;font-size:13px;font-weight:800;line-height:1.2;box-shadow:0 8px 22px rgba(229,72,77,.35);}
+  .call-end:active{opacity:.85;}
+
   /* ---------- toast ---------- */
   #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,8px);background:var(--text);color:var(--bg);padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:60;max-width:86vw;text-align:center;}
   #toast.show{opacity:1;transform:translate(-50%,0);}
@@ -274,6 +307,7 @@
       <button class="mode-btn" role="tab" data-action="set-mode" data-mode="free" aria-selected="false" data-testid="mode-free">자유 주제</button>
     </div>
     <div class="chat-tools">
+      <button id="btnCall" class="tool-pill call-pill" data-action="call-start" data-testid="call-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>통화</button>
       <button id="btnAutoRead" class="tool-pill on" data-action="toggle-setting" data-key="autoRead" data-testid="auto-read-btn" aria-pressed="true">자동 읽기</button>
       <button id="btnRate" class="tool-pill" data-action="cycle-rate" data-testid="rate-btn">1.0x</button>
       <button id="btnNewChat" class="tool-pill push" data-action="new-chat" data-testid="new-chat-btn">새 대화</button>
@@ -313,6 +347,28 @@
 </div>
 
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<!-- ============ CALL OVERLAY ============ -->
+<div id="callOverlay" class="call-overlay" data-testid="call-overlay" hidden>
+  <div class="call-top">
+    <div class="call-title">통화 중 · <span id="callModeLabel" data-testid="call-mode-label">업무·미팅</span></div>
+    <div id="callStatus" class="call-status" data-testid="call-status" data-phase="idle" aria-live="polite">연결 중…</div>
+  </div>
+  <div class="call-mid">
+    <div id="callOrb" class="call-orb" data-phase="idle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><path d="M12 18v4"></path><path d="M8 22h8"></path></svg>
+    </div>
+    <div id="callTranscript" class="call-transcript" data-testid="call-transcript"></div>
+    <div id="callAiText" class="call-ai-text" data-testid="call-ai-text"></div>
+    <div id="callCorrection" class="call-corr" data-testid="call-corr" hidden></div>
+    <div id="callHint" class="call-hint" data-testid="call-hint"></div>
+  </div>
+  <div class="call-controls">
+    <button id="callMute" class="call-ctrl" data-action="call-mute" data-testid="call-mute">음소거</button>
+    <button id="callEnd" class="call-end" data-action="call-end" data-testid="call-end" aria-label="통화 종료">통화 종료</button>
+    <button id="callPause" class="call-ctrl" data-action="call-pause" data-testid="call-pause">일시정지</button>
+  </div>
+</div>
 
 <!-- ============ SETTINGS SHEET ============ -->
 <div id="sheetBackdrop" class="sheet-backdrop" data-testid="sheet-backdrop" hidden>
@@ -512,6 +568,9 @@ var speakingText = null;
 var recognition = null;
 var listening = false;
 var toastTimer = null;
+var call = { active: false, phase: 'idle', muted: false, paused: false, rec: null, recActive: false,
+  token: 0, silenceTimer: null, speakFallback: null, finalText: '', interimText: '',
+  failStreak: 0, turns: 0 };
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -1015,6 +1074,299 @@ function requestReply(msg){
 }
 
 /* ============================================================
+   Call mode (hands-free continuous voice conversation)
+   Loop: AI TTS -> onend -> 320ms -> SpeechRecognition(en-US) -> 2.0s silence -> Gemini -> TTS -> ...
+   ============================================================ */
+function errText(err){
+  var m = (err && err.message) || '알 수 없는 오류';
+  if (err && err.code === 'NO_KEY') m = '먼저 설정에서 Gemini API 키를 넣어 주세요.';
+  else if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = '네트워크에 연결할 수 없어요.';
+  return m;
+}
+function callSetPhase(phase, hint){
+  call.phase = phase;
+  var el = $('callStatus');
+  if (!el) return;
+  var map = { speaking: '말하는 중', listening: '듣는 중', thinking: '생각 중', paused: '일시정지됨', muted: '마이크 음소거', idle: '연결 중…' };
+  el.textContent = map[phase] || phase;
+  el.setAttribute('data-phase', phase);
+  $('callOrb').setAttribute('data-phase', phase);
+  if (hint !== undefined) $('callHint').textContent = hint || '';
+}
+function callStopRec(){
+  clearTimeout(call.silenceTimer); call.silenceTimer = null;
+  var r = call.rec;
+  call.rec = null; call.recActive = false;
+  if (r) {
+    try { r.onresult = null; r.onerror = null; r.onend = null; r.onstart = null; r.abort(); } catch (e) {}
+  }
+}
+function callArmSilence(token){
+  clearTimeout(call.silenceTimer);
+  call.silenceTimer = setTimeout(function(){
+    call.silenceTimer = null;
+    if (token !== call.token || !call.active || call.phase !== 'listening') return;
+    var t = (call.finalText + call.interimText).trim();
+    if (!t) return;
+    finalizeCallTurn();
+  }, 2000);
+}
+function callSpeak(text, onDone){
+  callStopRec();
+  clearTimeout(call.speakFallback);
+  var token = ++call.token;
+  callSetPhase('speaking', 'AI가 말하고 있어요');
+  $('callAiText').textContent = text;
+  $('callTranscript').textContent = '';
+  var done = false;
+  function finish(){
+    if (done || token !== call.token) return;
+    done = true;
+    clearTimeout(call.speakFallback);
+    if (call.active && !call.paused && !call.muted) {
+      setTimeout(function(){
+        if (call.active && !call.paused && !call.muted && token === call.token && call.phase === 'speaking') callListen();
+      }, 320);
+    } else if (call.active && call.muted && token === call.token) {
+      callSetPhase('muted', '마이크가 꺼져 있어요');
+    }
+  }
+  if (!('speechSynthesis' in window)) { finish(); return; }
+  try {
+    var synth = window.speechSynthesis;
+    try { synth.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = state.settings.rate || 1.0;
+    u.onend = finish;
+    u.onerror = finish;
+    synth.speak(u);
+    var words = String(text).split(/\s+/).length;
+    call.speakFallback = setTimeout(finish, Math.max(4000, words * 520 + 2500)); // iOS: onend may never fire
+  } catch (e) { finish(); }
+}
+function callListen(){
+  if (!call.active || call.paused || call.muted) return;
+  if (call.recActive) return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { callPauseWithMessage('이 브라우저는 음성 인식을 지원하지 않아요. 텍스트로 대화해 주세요.'); return; }
+  var token = call.token;
+  var r;
+  try { r = new SR(); } catch (e) { scheduleCallListenRetry(token); return; }
+  r.lang = 'en-US';
+  r.interimResults = true;
+  r.continuous = true;
+  r.maxAlternatives = 1;
+  call.rec = r; call.recActive = true; call.finalText = ''; call.interimText = '';
+  callSetPhase('listening', '영어로 편하게 말해 주세요');
+  $('callTranscript').textContent = '…';
+  r.onstart = function(){ call.failStreak = 0; };
+  r.onresult = function(ev){
+    if (token !== call.token || !call.active || call.phase !== 'listening') return;
+    var interim = '', fin = call.finalText;
+    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+      var res = ev.results[i];
+      if (res.isFinal) fin += (res[0] ? res[0].transcript : '');
+      else interim += (res[0] ? res[0].transcript : '');
+    }
+    call.finalText = fin; call.interimText = interim;
+    $('callTranscript').textContent = (fin + interim).trim();
+    callArmSilence(token);
+  };
+  r.onerror = function(ev){
+    if (token !== call.token) return;
+    var code = ev && ev.error;
+    if (code === 'aborted' || code === 'no-speech') return; // onend handles restart
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      callPauseWithMessage('마이크 권한이 필요해요. 사파리 설정에서 마이크를 허용한 뒤 "다시 시작"을 눌러 주세요.');
+      return;
+    }
+    call.failStreak = (call.failStreak || 0) + 1;
+  };
+  r.onend = function(){
+    if (call.rec === r) { call.rec = null; call.recActive = false; }
+    if (token !== call.token || !call.active || call.paused || call.muted || call.phase !== 'listening') return;
+    if ((call.finalText + call.interimText).trim()) { finalizeCallTurn(); return; }
+    call.failStreak = (call.failStreak || 0) + 1;
+    if (call.failStreak >= 4) {
+      callPauseWithMessage('음성 인식이 자주 끊겨요. 잠시 후 "다시 시작"을 눌러 주세요.');
+      return;
+    }
+    var delay = 280 + Math.min(1500, 260 * (call.failStreak - 1));
+    setTimeout(function(){
+      if (call.active && !call.paused && !call.muted && call.phase === 'listening' && token === call.token) callListen();
+    }, delay);
+  };
+  try {
+    r.start();
+  } catch (e) {
+    call.rec = null; call.recActive = false;
+    call.failStreak = (call.failStreak || 0) + 1;
+    if (call.failStreak >= 4) { callPauseWithMessage('음성 인식을 시작하지 못했어요. "다시 시작"을 눌러 주세요.'); return; }
+    scheduleCallListenRetry(token);
+    return;
+  }
+  callArmSilence(token);
+}
+function scheduleCallListenRetry(token){
+  call.failStreak = (call.failStreak || 0) + 1;
+  if (call.failStreak >= 4) { callPauseWithMessage('음성 인식을 시작하지 못했어요. "다시 시작"을 눌러 주세요.'); return; }
+  setTimeout(function(){
+    if (call.active && !call.paused && !call.muted && call.phase === 'listening' && token === call.token && !call.recActive) callListen();
+  }, 350);
+}
+function showCallCorrection(msg){
+  var el = $('callCorrection');
+  if (!el || !msg.correction) return;
+  var c = msg.correction;
+  el.innerHTML = '<div class="cc-head"><span class="cc-label">더 자연스럽게</span>' +
+      '<span class="cc-tip">' + (msg.saved ? '카드에 저장됨 ✓' : '') + '</span></div>' +
+    '<div class="cc-improved">' + esc(c.improved) + '</div>' +
+    (c.tipKo ? '<div class="cc-tip">' + esc(c.tipKo) + '</div>' : '') +
+    habitChipsHtml(msg.habits);
+  el.hidden = false;
+}
+function finalizeCallTurn(){
+  clearTimeout(call.silenceTimer); call.silenceTimer = null;
+  var text = (call.finalText + call.interimText).trim().replace(/\s+/g, ' ');
+  callStopRec();
+  if (!text) { callListen(); return; }
+  var token = call.token;
+  var mode = state.activeMode;
+  callSetPhase('thinking', '생각하고 있어요');
+  $('callTranscript').textContent = text;
+  var msgs = state.messages[mode];
+  var hadUser = msgs.some(function(x){ return x.role === 'user'; });
+  var msg = { id: uid(), role: 'user', text: text, ts: Date.now(), mode: mode };
+  msg.habits = scanBaseHabits(text);
+  msgs.push(msg);
+  state.sentences += 1;
+  if (!hadUser) state.sessions += 1;
+  saveState();
+  callGemini(text, mode, msg.id).then(function(r){
+    msg.correction = { improved: r.correction || text, tipKo: r.tipKo || '', saveRecommended: !!r.saveRecommended };
+    msg.habits = mergeAiHabits(msg.habits || [], r.habits, text);
+    var aiMsg = { id: uid(), role: 'ai', text: r.reply, ko: r.replyKo, ts: Date.now() };
+    state.messages[mode].push(aiMsg);
+    if (r.saveRecommended && msg.correction.improved) saveCardFor(msg, true);
+    saveState();
+    call.turns += 1;
+    if (!call.active || token !== call.token) { if (activeTab === 'chat') renderChat(); return; }
+    showCallCorrection(msg);
+    callSpeak(r.reply);
+  }).catch(function(err){
+    if (!call.active || token !== call.token) return;
+    $('callHint').textContent = '응답 오류: ' + errText(err) + ' — 잠시 후 다시 듣겠습니다';
+    setTimeout(function(){
+      if (call.active && !call.paused && !call.muted && token === call.token) { call.failStreak = 0; callListen(); }
+    }, 1800);
+  });
+}
+function callPauseWithMessage(msgText){
+  call.paused = true;
+  callStopRec();
+  clearTimeout(call.speakFallback);
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  call.token++;
+  callSetPhase('paused', msgText);
+  $('callPause').textContent = '다시 시작';
+}
+function callPause(){
+  if (!call.active) return;
+  if (call.paused && call.phase === 'paused') { callResume(); return; }
+  call.paused = true;
+  callStopRec();
+  clearTimeout(call.speakFallback);
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  call.token++;
+  callSetPhase('paused', '일시정지됨 — "다시 시작"을 누르면 이어서 들어요');
+  $('callPause').textContent = '다시 시작';
+}
+function callResume(){
+  if (!call.active) return;
+  call.paused = false; call.failStreak = 0; call.token++;
+  $('callPause').textContent = '일시정지';
+  $('callHint').textContent = '';
+  var msgs = state.messages[state.activeMode], lastAi = null;
+  for (var i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === 'ai') { lastAi = msgs[i]; break; }
+  if (lastAi) callSpeak(lastAi.text); else callListen();
+}
+function callToggleMute(){
+  if (!call.active) return;
+  if (call.muted) {
+    call.muted = false;
+    $('callMute').textContent = '음소거'; $('callMute').classList.remove('on');
+    if (call.phase === 'muted') { call.token++; call.failStreak = 0; callListen(); }
+    else if (call.paused) callResume();
+  } else {
+    call.muted = true;
+    $('callMute').textContent = '음소거 해제'; $('callMute').classList.add('on');
+    if (call.phase === 'listening') {
+      call.token++; callStopRec();
+      callSetPhase('muted', '마이크가 꺼져 있어요');
+      $('callTranscript').textContent = '';
+    }
+  }
+}
+var wakeLockSentinel = null;
+function requestWakeLock(){
+  if (!call.active || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+  if (wakeLockSentinel && !wakeLockSentinel.released) return;
+  try {
+    navigator.wakeLock.request('screen').then(function(s){
+      wakeLockSentinel = s;
+      try {
+        s.addEventListener('release', function(){ if (wakeLockSentinel === s) wakeLockSentinel = null; });
+      } catch (e) {}
+    }).catch(function(){});
+  } catch (e) {}
+}
+function releaseWakeLock(){
+  var s = wakeLockSentinel;
+  wakeLockSentinel = null;
+  if (s) { try { s.release(); } catch (e) {} }
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible' && call.active) requestWakeLock();
+});
+
+function startCall(){
+  if (call.active) return;
+  if (!(state.settings.apiKey || '').trim()) { toast('먼저 설정에서 Gemini API 키를 넣어 주세요'); openSettings(); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 텍스트로 대화해 주세요.'); return; }
+  closeSettings();
+  ensureOpening(state.activeMode);
+  call.active = true; call.paused = false; call.muted = false; call.failStreak = 0; call.turns = 0;
+  call.token = call.token + 1;
+  $('callModeLabel').textContent = MODES[state.activeMode].label;
+  $('callCorrection').hidden = true; $('callCorrection').innerHTML = '';
+  $('callTranscript').textContent = ''; $('callAiText').textContent = ''; $('callHint').textContent = '';
+  $('callPause').textContent = '일시정지'; $('callMute').textContent = '음소거'; $('callMute').classList.remove('on');
+  $('callOverlay').hidden = false;
+  requestWakeLock();
+  var msgs = state.messages[state.activeMode], lastAi = null;
+  for (var i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === 'ai') { lastAi = msgs[i]; break; }
+  var first = lastAi ? lastAi.text : MODES[state.activeMode].opening.text;
+  // speak() is called synchronously inside the tap: this is what unlocks iOS audio output
+  callSpeak(first);
+}
+function endCall(){
+  if (!call.active) return;
+  call.active = false; call.token++; callStopRec();
+  clearTimeout(call.speakFallback);
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  releaseWakeLock();
+  callSetPhase('idle', '');
+  $('callOverlay').hidden = true;
+  saveState();
+  renderChat();
+  if (activeTab === 'cards') renderCards();
+  if (activeTab === 'habits') renderHabits();
+  toast(call.turns ? ('통화를 종료했어요 · ' + call.turns + '턴') : '통화를 종료했어요');
+}
+
+/* ============================================================
    Cards
    ============================================================ */
 function saveCardFor(msg, silent){
@@ -1388,6 +1740,10 @@ document.addEventListener('click', function(e){
   if (action === 'new-chat') { newChat(); return; }
   if (action === 'send') { sendMessage($('chatInput').value); return; }
   if (action === 'mic') { toggleMic(); return; }
+  if (action === 'call-start') { startCall(); return; }
+  if (action === 'call-end') { endCall(); return; }
+  if (action === 'call-pause') { callPause(); return; }
+  if (action === 'call-mute') { callToggleMute(); return; }
   if (action === 'toggle-ko') {
     var id = el.getAttribute('data-id');
     openKo[id] = !openKo[id];

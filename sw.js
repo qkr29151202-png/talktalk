@@ -1,5 +1,5 @@
 /* TALKTALK service worker — app shell only (no API responses cached) */
-var CACHE = 'talktalk-v1-20261231-1610';
+var CACHE = 'talktalk-v1-20261231-1720';
 var SHELL = [
   './',
   './index.html',

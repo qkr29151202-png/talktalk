@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="TALKTALK">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C0C0E" media="(prefers-color-scheme: dark)">
-<meta name="app-version" content="20261231-1720">
+<meta name="app-version" content="20261231-1750">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=1">
@@ -20,6 +20,11 @@
 <title>TALKTALK</title>
 <style>
   :root{
+    /* safe-area-inset-top can read 0 inside an iOS home-screen (standalone) web app with the app drawn under the status bar.
+       index.html JS measures env() and, only in that case, sets --sat-fallback to the measured status-bar height. */
+    --sat-fallback:0px;
+    --sat:max(env(safe-area-inset-top, 0px), var(--sat-fallback, 0px));
+    --sab:env(safe-area-inset-bottom, 0px);
     --bg:#FFFFFF; --surface:#F4F4F6; --surface-2:#E8E8EC; --line:#E3E3E8;
     --text:#111113; --quiet:#6B6B72; --faint:#9A9AA2;
     --accent:#2F6BFF; --accent-bg:#2F6BFF; --accent-fg:#FFFFFF; --accent-soft:#E9F0FF;
@@ -72,7 +77,8 @@
 
   /* ---------- app shell ---------- */
   #app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:520px;margin:0 auto;background:var(--bg);}
-  .topbar{flex:0 0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);height:calc(52px + env(safe-area-inset-top));}
+  .topbar{flex:0 0 auto;position:sticky;top:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:var(--sat);height:calc(52px + var(--sat));}
+  .chat-head{flex:0 0 auto;position:sticky;top:calc(52px + var(--sat));z-index:20;background:var(--bg);padding-bottom:2px;}
   .brand{font-size:15px;font-weight:800;letter-spacing:.2em;display:flex;align-items:center;gap:7px;}
   .brand i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;}
   .icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;padding:0;}
@@ -210,7 +216,7 @@
   /* ---------- call mode ---------- */
   .call-pill{display:inline-flex;align-items:center;gap:5px;background:var(--accent-bg);border-color:transparent;color:var(--accent-fg);font-weight:700;}
   .call-pill svg{width:13px;height:13px;}
-  .call-overlay{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));}
+  .call-overlay{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:calc(16px + var(--sat)) 20px calc(24px + var(--sab));}
   .call-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .call-title{font-size:13px;font-weight:700;color:var(--quiet);letter-spacing:-.01em;}
   .call-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--surface);color:var(--text);white-space:nowrap;}
@@ -220,6 +226,8 @@
   .call-status[data-phase="speaking"]::before{background:var(--good);animation:blink .9s infinite;}
   .call-status[data-phase="thinking"]::before{background:#E0A100;animation:blink .7s infinite;}
   .call-status[data-phase="paused"],.call-status[data-phase="muted"]{color:var(--quiet);}
+  .call-status[data-phase="tap"]{color:#9A5B00;background:#FFF1D6;}
+  .call-status[data-phase="tap"]::before{background:#E0A100;}
   .call-mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow-y:auto;padding:12px 0;}
   .call-orb{flex:0 0 auto;width:104px;height:104px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;transition:background .25s ease,box-shadow .25s ease;}
   .call-orb svg{width:40px;height:40px;color:var(--quiet);}
@@ -234,6 +242,12 @@
   .call-corr{width:100%;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;}
   .call-corr .cc-improved{font-size:13.5px;}
   .call-hint{font-size:12px;color:var(--faint);text-align:center;min-height:18px;line-height:1.45;max-width:320px;}
+  .call-tap-wrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;margin:2px 0 4px;}
+  .call-tap-btn{width:148px;height:148px;border-radius:50%;border:0;background:var(--accent-bg);color:var(--accent-fg);font-size:16px;font-weight:800;line-height:1.3;letter-spacing:-.01em;padding:0 14px;box-shadow:0 10px 26px rgba(47,107,255,.35);animation:tapGlow 1.6s ease-in-out infinite;}
+  @keyframes tapGlow{0%,100%{box-shadow:0 10px 26px rgba(47,107,255,.35),0 0 0 0 rgba(47,107,255,.16)}50%{box-shadow:0 10px 30px rgba(47,107,255,.5),0 0 0 12px rgba(47,107,255,.10)}}
+  .call-tap-btn:active{opacity:.85;}
+  .call-tap-sub{font-size:11.5px;color:var(--quiet);font-weight:600;}
+  .call-debug{font-size:11px;color:var(--faint);text-align:center;line-height:1.4;max-width:330px;min-height:15px;word-break:break-word;}
   .call-controls{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:20px;width:100%;padding-top:6px;}
   .call-ctrl{min-width:78px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:700;padding:0 12px;}
   .call-ctrl.on{background:var(--accent-soft);border-color:transparent;color:var(--accent);}
@@ -301,6 +315,7 @@
 
   <!-- CHAT -->
   <section id="tab-chat" class="tab-pane">
+    <div class="chat-head" data-testid="chat-head">
     <div class="mode-bar" role="tablist" aria-label="대화 모드" data-testid="mode-bar">
       <button class="mode-btn" role="tab" data-action="set-mode" data-mode="work" aria-selected="true" data-testid="mode-work">업무·미팅</button>
       <button class="mode-btn" role="tab" data-action="set-mode" data-mode="daily" aria-selected="false" data-testid="mode-daily">일상·스몰토크</button>
@@ -311,6 +326,7 @@
       <button id="btnAutoRead" class="tool-pill on" data-action="toggle-setting" data-key="autoRead" data-testid="auto-read-btn" aria-pressed="true">자동 읽기</button>
       <button id="btnRate" class="tool-pill" data-action="cycle-rate" data-testid="rate-btn">1.0x</button>
       <button id="btnNewChat" class="tool-pill push" data-action="new-chat" data-testid="new-chat-btn">새 대화</button>
+    </div>
     </div>
     <div id="chatScroll" class="chat-scroll" data-testid="chat-scroll"></div>
     <div class="composer">
@@ -358,10 +374,15 @@
     <div id="callOrb" class="call-orb" data-phase="idle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><path d="M12 18v4"></path><path d="M8 22h8"></path></svg>
     </div>
+    <div id="callTapWrap" class="call-tap-wrap" data-testid="call-tap-wrap" hidden>
+      <button id="callTapResume" class="call-tap-btn" type="button" data-action="call-tap-resume" data-testid="call-tap-resume">탭해서<br>계속 말하기</button>
+      <div class="call-tap-sub">마이크 다시 켜기</div>
+    </div>
     <div id="callTranscript" class="call-transcript" data-testid="call-transcript"></div>
     <div id="callAiText" class="call-ai-text" data-testid="call-ai-text"></div>
     <div id="callCorrection" class="call-corr" data-testid="call-corr" hidden></div>
     <div id="callHint" class="call-hint" data-testid="call-hint"></div>
+    <div id="callDebug" class="call-debug" data-testid="call-debug"></div>
   </div>
   <div class="call-controls">
     <button id="callMute" class="call-ctrl" data-action="call-mute" data-testid="call-mute">음소거</button>
@@ -568,9 +589,14 @@ var speakingText = null;
 var recognition = null;
 var listening = false;
 var toastTimer = null;
-var call = { active: false, phase: 'idle', muted: false, paused: false, rec: null, recActive: false,
-  token: 0, silenceTimer: null, speakFallback: null, finalText: '', interimText: '',
-  failStreak: 0, turns: 0 };
+var call = { active: false, phase: 'idle', muted: false, paused: false, rec: null, recActive: false, recStarted: false,
+  token: 0, silenceTimer: null, speakFallback: null, speakStartTimer: null, listenWatchdog: null, retryTimer: null,
+  finalText: '', interimText: '', failStreak: 0, turns: 0, startRetry: 0, needTap: false, utterance: null,
+  lastError: '', debugStatus: '' };
+var CALL_TTS_DELAY = 120;          // iOS: cancel() then speak() in the same tick can swallow the utterance
+var CALL_MAX_START_RETRY = 2;      // automatic re-starts when SpeechRecognition refuses to start
+var CALL_START_WATCHDOG = 2000;    // iOS can ignore start() silently (no onstart, no onend)
+var CALL_SILENCE_MS = 2000;
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -627,6 +653,26 @@ function saveState(){
    Utils
    ============================================================ */
 function $(id){ return document.getElementById(id); }
+/* SpeechRecognition result fragments on iOS often arrive without spaces between them
+   ("Sure" + "Oh hello" + "My name" -> "SureOh helloMy name"). Keep the fragments separate and
+   normalise whitespace instead of raw string concatenation. */
+function normSpeech(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function joinSpeech(parts){
+  var out = [];
+  (parts || []).forEach(function(p){ var t = normSpeech(p); if (t) out.push(t); });
+  return out.join(' ');
+}
+function readSpeechEvent(ev){
+  var fin = [], inter = [];
+  var results = (ev && ev.results) || [];
+  for (var i = 0; i < results.length; i++) {
+    var res = results[i];
+    var txt = res && res[0] ? res[0].transcript : '';
+    if (!txt) continue;
+    if (res.isFinal) fin.push(txt); else inter.push(txt);
+  }
+  return { fin: joinSpeech(fin), inter: joinSpeech(inter) };
+}
 function esc(s){
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -900,13 +946,9 @@ function toggleMic(){
     var finalText = '';
     recognition.onstart = function(){ listening = true; $('btnMic').classList.add('listening'); };
     recognition.onresult = function(ev){
-      var interim = '';
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var r = ev.results[i];
-        if (r.isFinal) finalText += r[0].transcript;
-        else interim += r[0].transcript;
-      }
-      $('chatInput').value = (finalText + interim).trim();
+      var sp = readSpeechEvent(ev);
+      finalText = sp.fin;
+      $('chatInput').value = joinSpeech([sp.fin, sp.inter]);
       $('btnSend').disabled = !$('chatInput').value.trim();
     };
     recognition.onerror = function(ev){
@@ -1083,11 +1125,23 @@ function errText(err){
   else if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = '네트워크에 연결할 수 없어요.';
   return m;
 }
+function callDebugSet(status, err){
+  if (status !== undefined) call.debugStatus = status || '';
+  if (err !== undefined) call.lastError = err || '';
+  var el = $('callDebug');
+  if (!el) return;
+  var parts = [];
+  if (call.debugStatus) parts.push('상태: ' + call.debugStatus);
+  if (call.lastError) parts.push('오류: ' + call.lastError);
+  el.textContent = parts.join(' · ');
+}
+function callShowTap(){ var w = $('callTapWrap'); if (w) w.hidden = false; }
+function callHideTap(){ var w = $('callTapWrap'); if (w) w.hidden = true; }
 function callSetPhase(phase, hint){
   call.phase = phase;
   var el = $('callStatus');
   if (!el) return;
-  var map = { speaking: '말하는 중', listening: '듣는 중', thinking: '생각 중', paused: '일시정지됨', muted: '마이크 음소거', idle: '연결 중…' };
+  var map = { speaking: '말하는 중', listening: '듣는 중', thinking: '생각 중', paused: '일시정지됨', muted: '마이크 음소거', tap: '탭 대기', idle: '연결 중…' };
   el.textContent = map[phase] || phase;
   el.setAttribute('data-phase', phase);
   $('callOrb').setAttribute('data-phase', phase);
@@ -1095,9 +1149,12 @@ function callSetPhase(phase, hint){
 }
 function callStopRec(){
   clearTimeout(call.silenceTimer); call.silenceTimer = null;
+  clearTimeout(call.listenWatchdog); call.listenWatchdog = null;
+  clearTimeout(call.retryTimer); call.retryTimer = null;
   var r = call.rec;
-  call.rec = null; call.recActive = false;
+  call.rec = null; call.recActive = false; call.recStarted = false;
   if (r) {
+    // Detach every handler before abort so a late iOS callback from this session cannot restart the loop twice.
     try { r.onresult = null; r.onerror = null; r.onend = null; r.onstart = null; r.abort(); } catch (e) {}
   }
 }
@@ -1106,44 +1163,99 @@ function callArmSilence(token){
   call.silenceTimer = setTimeout(function(){
     call.silenceTimer = null;
     if (token !== call.token || !call.active || call.phase !== 'listening') return;
-    var t = (call.finalText + call.interimText).trim();
+    var t = joinSpeech([call.finalText, call.interimText]);
     if (!t) return;
     finalizeCallTurn();
-  }, 2000);
+  }, CALL_SILENCE_MS);
 }
 function callSpeak(text, onDone){
   callStopRec();
-  clearTimeout(call.speakFallback);
+  clearTimeout(call.speakFallback); call.speakFallback = null;
+  clearTimeout(call.speakStartTimer); call.speakStartTimer = null;
+  call.needTap = false; callHideTap();
   var token = ++call.token;
   callSetPhase('speaking', 'AI가 말하고 있어요');
   $('callAiText').textContent = text;
   $('callTranscript').textContent = '';
+  callDebugSet('AI 음성 재생 중', '');
   var done = false;
   function finish(){
     if (done || token !== call.token) return;
     done = true;
-    clearTimeout(call.speakFallback);
+    clearTimeout(call.speakFallback); call.speakFallback = null;
+    clearTimeout(call.speakStartTimer); call.speakStartTimer = null;
+    window._callUtterance = null;
     if (call.active && !call.paused && !call.muted) {
       setTimeout(function(){
-        if (call.active && !call.paused && !call.muted && token === call.token && call.phase === 'speaking') callListen();
+        if (call.active && !call.paused && !call.muted && token === call.token && call.phase === 'speaking') { call.startRetry = 0; callListen(); }
       }, 320);
     } else if (call.active && call.muted && token === call.token) {
       callSetPhase('muted', '마이크가 꺼져 있어요');
     }
   }
-  if (!('speechSynthesis' in window)) { finish(); return; }
+  if (!('speechSynthesis' in window)) { call.lastError = 'TTS 미지원'; finish(); return; }
   try {
     var synth = window.speechSynthesis;
     try { synth.cancel(); } catch (e) {}
+    try { if (typeof synth.resume === 'function') synth.resume(); } catch (e) {}
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = state.settings.rate || 1.0;
+    u.onstart = function(){ if (token === call.token) callDebugSet('AI 음성 재생 중', ''); };
     u.onend = finish;
     u.onerror = finish;
-    synth.speak(u);
-    var words = String(text).split(/\s+/).length;
-    call.speakFallback = setTimeout(finish, Math.max(4000, words * 520 + 2500)); // iOS: onend may never fire
-  } catch (e) { finish(); }
+    // iOS Safari garbage-collects a local utterance and drops onend; keep a global reference.
+    window._callUtterance = u;
+    call.utterance = u;
+    var words = String(text).trim().split(/\s+/).length;
+    // word-count fallback: takes the exact same path as onend when iOS never fires it
+    call.speakFallback = setTimeout(function(){
+      if (done || token !== call.token) return;
+      callDebugSet('음성 종료 감지 실패 — 자동으로 넘어갑니다', 'TTS onend 없음');
+      finish();
+    }, Math.max(2500, words * 420 + 1500));
+    // cancel() right before speak() can leave the iOS engine silent or stuck: give it a beat before speaking.
+    call.speakStartTimer = setTimeout(function(){
+      call.speakStartTimer = null;
+      if (done || token !== call.token) return;
+      try { synth.speak(u); } catch (e) { callDebugSet('AI 음성 재생 중', 'TTS 오류'); finish(); }
+    }, CALL_TTS_DELAY);
+  } catch (e) { callDebugSet('AI 음성 재생 중', 'TTS 오류'); finish(); }
+}
+function scheduleCallListenRetry(token, reason){
+  if (token !== call.token) return;
+  call.startRetry = (call.startRetry || 0) + 1;
+  call.lastError = reason || call.lastError || '시작 실패';
+  if (call.startRetry > CALL_MAX_START_RETRY) {
+    showCallTapResume(call.lastError);
+    return;
+  }
+  callDebugSet('듣기 재시작 중… (자동 재시도 ' + call.startRetry + '/' + CALL_MAX_START_RETRY + ')', call.lastError);
+  $('callTranscript').textContent = '';
+  clearTimeout(call.retryTimer);
+  call.retryTimer = setTimeout(function(){
+    call.retryTimer = null;
+    if (call.active && !call.paused && !call.muted && call.phase === 'listening' && token === call.token && !call.recActive) callListen();
+  }, 400);
+}
+function showCallTapResume(reason){
+  if (!call.active) return;
+  callStopRec();
+  clearTimeout(call.speakFallback); call.speakFallback = null;
+  call.needTap = true;
+  call.lastError = reason || call.lastError || '자동 재개 실패';
+  callSetPhase('tap', '자동으로 마이크를 다시 켜지 못했어요. 아래 원형 버튼을 탭하면 이어서 들을게요.');
+  callShowTap();
+  callDebugSet('자동 재개 실패 — 탭해서 계속 말하기', call.lastError);
+}
+function callTapResume(){
+  if (!call.active || call.paused || call.muted) return;
+  // Runs synchronously inside the user's tap so iOS grants a fresh mic/audio gesture.
+  call.needTap = false; callHideTap();
+  call.startRetry = 0; call.failStreak = 0; call.lastError = '';
+  call.token++;
+  callStopRec();
+  callListen();
 }
 function callListen(){
   if (!call.active || call.paused || call.muted) return;
@@ -1151,69 +1263,82 @@ function callListen(){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { callPauseWithMessage('이 브라우저는 음성 인식을 지원하지 않아요. 텍스트로 대화해 주세요.'); return; }
   var token = call.token;
+  // A brand-new recognition instance every turn: reusing one on iOS Safari keeps stale state / duplicate onend and stalls.
   var r;
-  try { r = new SR(); } catch (e) { scheduleCallListenRetry(token); return; }
+  try {
+    r = new SR();
+  } catch (e) {
+    scheduleCallListenRetry(token, 'SR 생성 실패');
+    return;
+  }
   r.lang = 'en-US';
   r.interimResults = true;
   r.continuous = true;
   r.maxAlternatives = 1;
-  call.rec = r; call.recActive = true; call.finalText = ''; call.interimText = '';
+  call.rec = r; call.recActive = true; call.recStarted = false;
+  call.finalText = ''; call.interimText = '';
+  call.needTap = false; callHideTap();
   callSetPhase('listening', '영어로 편하게 말해 주세요');
+  callDebugSet(call.startRetry ? ('듣기 재시작 중… (자동 재시도 ' + call.startRetry + '/' + CALL_MAX_START_RETRY + ')') : '듣는 중', call.lastError);
   $('callTranscript').textContent = '…';
-  r.onstart = function(){ call.failStreak = 0; };
+  r.onstart = function(){
+    if (call.rec !== r) return;
+    call.recStarted = true; call.startRetry = 0; call.failStreak = 0;
+    callDebugSet('듣는 중', '');
+  };
   r.onresult = function(ev){
-    if (token !== call.token || !call.active || call.phase !== 'listening') return;
-    var interim = '', fin = call.finalText;
-    for (var i = ev.resultIndex; i < ev.results.length; i++) {
-      var res = ev.results[i];
-      if (res.isFinal) fin += (res[0] ? res[0].transcript : '');
-      else interim += (res[0] ? res[0].transcript : '');
-    }
-    call.finalText = fin; call.interimText = interim;
-    $('callTranscript').textContent = (fin + interim).trim();
-    callArmSilence(token);
+    if (token !== call.token || !call.active || call.phase !== 'listening' || call.rec !== r) return;
+    var sp = readSpeechEvent(ev);
+    call.finalText = sp.fin; call.interimText = sp.inter;
+    var shown = joinSpeech([sp.fin, sp.inter]);
+    $('callTranscript').textContent = shown || '…';
+    if (shown) { call.lastError = ''; callArmSilence(token); }
   };
   r.onerror = function(ev){
-    if (token !== call.token) return;
+    if (token !== call.token || call.rec !== r) return;
     var code = ev && ev.error;
-    if (code === 'aborted' || code === 'no-speech') return; // onend handles restart
+    if (code === 'aborted' || code === 'no-speech') { callDebugSet('다시 듣는 중…', 'SR 오류: ' + code); return; } // onend handles restart
     if (code === 'not-allowed' || code === 'service-not-allowed') {
       callPauseWithMessage('마이크 권한이 필요해요. 사파리 설정에서 마이크를 허용한 뒤 "다시 시작"을 눌러 주세요.');
       return;
     }
     call.failStreak = (call.failStreak || 0) + 1;
+    callDebugSet('듣기 오류 — 다시 시도합니다', 'SR 오류: ' + (code || 'unknown'));
   };
   r.onend = function(){
     if (call.rec === r) { call.rec = null; call.recActive = false; }
+    clearTimeout(call.listenWatchdog); call.listenWatchdog = null;
     if (token !== call.token || !call.active || call.paused || call.muted || call.phase !== 'listening') return;
-    if ((call.finalText + call.interimText).trim()) { finalizeCallTurn(); return; }
+    if (joinSpeech([call.finalText, call.interimText])) { finalizeCallTurn(); return; }
+    if (!call.recStarted) { scheduleCallListenRetry(token, '시작 확인 실패'); return; }
     call.failStreak = (call.failStreak || 0) + 1;
-    if (call.failStreak >= 4) {
-      callPauseWithMessage('음성 인식이 자주 끊겨요. 잠시 후 "다시 시작"을 눌러 주세요.');
-      return;
-    }
+    if (call.failStreak >= 4) { showCallTapResume('음성 인식이 자주 끊겨요'); return; }
     var delay = 280 + Math.min(1500, 260 * (call.failStreak - 1));
-    setTimeout(function(){
+    callDebugSet('듣기 재시작 중…', 'SR 조기 종료');
+    clearTimeout(call.retryTimer);
+    call.retryTimer = setTimeout(function(){
+      call.retryTimer = null;
       if (call.active && !call.paused && !call.muted && call.phase === 'listening' && token === call.token) callListen();
     }, delay);
   };
   try {
     r.start();
   } catch (e) {
-    call.rec = null; call.recActive = false;
-    call.failStreak = (call.failStreak || 0) + 1;
-    if (call.failStreak >= 4) { callPauseWithMessage('음성 인식을 시작하지 못했어요. "다시 시작"을 눌러 주세요.'); return; }
-    scheduleCallListenRetry(token);
+    if (call.rec === r) { call.rec = null; call.recActive = false; }
+    try { r.onresult = null; r.onerror = null; r.onend = null; r.onstart = null; r.abort(); } catch (e2) {}
+    scheduleCallListenRetry(token, (e && e.name) || 'start 실패');
     return;
   }
+  // watchdog: on iOS a start() from a timer can be refused silently (no onstart, no onend)
+  clearTimeout(call.listenWatchdog);
+  call.listenWatchdog = setTimeout(function(){
+    call.listenWatchdog = null;
+    if (token !== call.token || call.rec !== r || !call.recActive || call.recStarted) return;
+    call.rec = null; call.recActive = false;
+    try { r.onresult = null; r.onerror = null; r.onend = null; r.onstart = null; r.abort(); } catch (e) {}
+    scheduleCallListenRetry(token, '시작 응답 없음');
+  }, CALL_START_WATCHDOG);
   callArmSilence(token);
-}
-function scheduleCallListenRetry(token){
-  call.failStreak = (call.failStreak || 0) + 1;
-  if (call.failStreak >= 4) { callPauseWithMessage('음성 인식을 시작하지 못했어요. "다시 시작"을 눌러 주세요.'); return; }
-  setTimeout(function(){
-    if (call.active && !call.paused && !call.muted && call.phase === 'listening' && token === call.token && !call.recActive) callListen();
-  }, 350);
 }
 function showCallCorrection(msg){
   var el = $('callCorrection');
@@ -1228,9 +1353,10 @@ function showCallCorrection(msg){
 }
 function finalizeCallTurn(){
   clearTimeout(call.silenceTimer); call.silenceTimer = null;
-  var text = (call.finalText + call.interimText).trim().replace(/\s+/g, ' ');
+  var text = joinSpeech([call.finalText, call.interimText]);
   callStopRec();
   if (!text) { callListen(); return; }
+  callHideTap(); call.needTap = false;
   var token = call.token;
   var mode = state.activeMode;
   callSetPhase('thinking', '생각하고 있어요');
@@ -1257,18 +1383,21 @@ function finalizeCallTurn(){
   }).catch(function(err){
     if (!call.active || token !== call.token) return;
     $('callHint').textContent = '응답 오류: ' + errText(err) + ' — 잠시 후 다시 듣겠습니다';
+    callDebugSet('응답 오류 — 잠시 후 다시 듣습니다', errText(err));
     setTimeout(function(){
-      if (call.active && !call.paused && !call.muted && token === call.token) { call.failStreak = 0; callListen(); }
+      if (call.active && !call.paused && !call.muted && token === call.token) { call.failStreak = 0; call.startRetry = 0; callListen(); }
     }, 1800);
   });
 }
 function callPauseWithMessage(msgText){
   call.paused = true;
   callStopRec();
-  clearTimeout(call.speakFallback);
+  clearTimeout(call.speakFallback); call.speakFallback = null;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   call.token++;
+  call.needTap = false; callHideTap();
   callSetPhase('paused', msgText);
+  callDebugSet('일시정지됨', '');
   $('callPause').textContent = '다시 시작';
 }
 function callPause(){
@@ -1276,15 +1405,18 @@ function callPause(){
   if (call.paused && call.phase === 'paused') { callResume(); return; }
   call.paused = true;
   callStopRec();
-  clearTimeout(call.speakFallback);
+  clearTimeout(call.speakFallback); call.speakFallback = null;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   call.token++;
+  call.needTap = false; callHideTap();
   callSetPhase('paused', '일시정지됨 — "다시 시작"을 누르면 이어서 들어요');
+  callDebugSet('일시정지됨', '');
   $('callPause').textContent = '다시 시작';
 }
 function callResume(){
   if (!call.active) return;
-  call.paused = false; call.failStreak = 0; call.token++;
+  call.paused = false; call.failStreak = 0; call.startRetry = 0; call.token++;
+  call.needTap = false; callHideTap();
   $('callPause').textContent = '일시정지';
   $('callHint').textContent = '';
   var msgs = state.messages[state.activeMode], lastAi = null;
@@ -1296,14 +1428,16 @@ function callToggleMute(){
   if (call.muted) {
     call.muted = false;
     $('callMute').textContent = '음소거'; $('callMute').classList.remove('on');
-    if (call.phase === 'muted') { call.token++; call.failStreak = 0; callListen(); }
+    if (call.phase === 'muted') { call.token++; call.failStreak = 0; call.startRetry = 0; callListen(); }
     else if (call.paused) callResume();
   } else {
     call.muted = true;
     $('callMute').textContent = '음소거 해제'; $('callMute').classList.add('on');
-    if (call.phase === 'listening') {
+    if (call.phase === 'listening' || call.phase === 'tap') {
       call.token++; callStopRec();
+      call.needTap = false; callHideTap();
       callSetPhase('muted', '마이크가 꺼져 있어요');
+      callDebugSet('마이크 음소거', '');
       $('callTranscript').textContent = '';
     }
   }
@@ -1338,10 +1472,12 @@ function startCall(){
   closeSettings();
   ensureOpening(state.activeMode);
   call.active = true; call.paused = false; call.muted = false; call.failStreak = 0; call.turns = 0;
+  call.startRetry = 0; call.needTap = false; call.lastError = '';
   call.token = call.token + 1;
   $('callModeLabel').textContent = MODES[state.activeMode].label;
   $('callCorrection').hidden = true; $('callCorrection').innerHTML = '';
-  $('callTranscript').textContent = ''; $('callAiText').textContent = ''; $('callHint').textContent = '';
+  $('callTranscript').textContent = ''; $('callAiText').textContent = ''; $('callHint').textContent = ''; callDebugSet('', '');
+  callHideTap();
   $('callPause').textContent = '일시정지'; $('callMute').textContent = '음소거'; $('callMute').classList.remove('on');
   $('callOverlay').hidden = false;
   requestWakeLock();
@@ -1354,10 +1490,14 @@ function startCall(){
 function endCall(){
   if (!call.active) return;
   call.active = false; call.token++; callStopRec();
-  clearTimeout(call.speakFallback);
+  clearTimeout(call.speakFallback); call.speakFallback = null;
+  clearTimeout(call.speakStartTimer); call.speakStartTimer = null;
+  window._callUtterance = null;
+  call.needTap = false; callHideTap();
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   releaseWakeLock();
   callSetPhase('idle', '');
+  callDebugSet('', '');
   $('callOverlay').hidden = true;
   saveState();
   renderChat();
@@ -1744,6 +1884,7 @@ document.addEventListener('click', function(e){
   if (action === 'call-end') { endCall(); return; }
   if (action === 'call-pause') { callPause(); return; }
   if (action === 'call-mute') { callToggleMute(); return; }
+  if (action === 'call-tap-resume') { callTapResume(); return; }
   if (action === 'toggle-ko') {
     var id = el.getAttribute('data-id');
     openKo[id] = !openKo[id];
@@ -1832,12 +1973,34 @@ $('pinBtn').addEventListener('click', tryUnlock);
 $('btnSend').disabled = true;
 $('sheetBackdrop').addEventListener('click', function(e){ if (e.target === $('sheetBackdrop')) closeSettings(); });
 
+function applySafeAreaFallback(){
+  try {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top, 0px);';
+    document.body.appendChild(probe);
+    var envTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+    probe.parentNode.removeChild(probe);
+    var standalone = false;
+    try { standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
+    var fb = 0;
+    if (standalone && envTop < 1) {
+      // iOS home-screen app drawing under the status bar while env(safe-area-inset-top) reports 0:
+      // estimate the covered strip from the height the system took off the web view.
+      var diff = Math.round((window.screen && window.screen.height ? window.screen.height : 0) - window.innerHeight);
+      fb = (diff >= 20 && diff <= 90) ? diff : 59;
+    }
+    if (fb) document.documentElement.style.setProperty('--sat-fallback', fb + 'px');
+    else document.documentElement.style.removeProperty('--sat-fallback');
+  } catch (e) {}
+}
+
 /* ============================================================
    Init
    ============================================================ */
 function init(){
   state = loadState();
   syncSettingsUi();
+  applySafeAreaFallback();
   if (localStorage.getItem(LS_UNLOCK) === '1') showApp();
   else showLock();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -1845,6 +2008,8 @@ function init(){
       navigator.serviceWorker.register('./sw.js').catch(function(){});
     });
   }
+  window.addEventListener('resize', applySafeAreaFallback);
+  window.addEventListener('orientationchange', function(){ setTimeout(applySafeAreaFallback, 200); });
   // keep system UI in sync if speech was cut by OS
   if ('speechSynthesis' in window) {
     setInterval(function(){
